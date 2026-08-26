@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Morse Converter</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;font-family:Arial,Helvetica,sans-serif;
+  color:#f5f7fa;background:#07111f;
+  background-image:radial-gradient(circle at 15% 10%,#12345b 0,transparent 32%),radial-gradient(circle at 85% 25%,#153c4a 0,transparent 28%);
+}
+header{
+  padding:22px 6%;display:flex;justify-content:space-between;align-items:center;
+  border-bottom:1px solid #ffffff14;background:#07111fe8;backdrop-filter:blur(10px);
+}
+.logo{font-size:22px;font-weight:800}
+main{width:min(1050px,92%);margin:45px auto 70px}
+.hero{text-align:center;padding:30px 15px 45px}
+.badge{display:inline-block;padding:8px 14px;border-radius:999px;background:#10283e;color:#7edcff;font-size:13px}
+h1{font-size:clamp(38px,7vw,64px);margin:20px 0 8px}
+#date{color:#aab9c8;font-size:17px}
+#clock{font-size:clamp(42px,9vw,76px);font-weight:800;letter-spacing:2px;margin-top:10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.card{
+  padding:25px;border-radius:22px;background:#ffffff08;border:1px solid #ffffff14;
+  box-shadow:0 20px 50px #0004;
+}
+.card h2{margin-top:0}
+textarea{
+  width:100%;min-height:190px;resize:vertical;padding:17px;
+  border-radius:15px;border:1px solid #ffffff1c;outline:none;
+  background:#06101d;color:#fff;font-size:17px;line-height:1.6;
+}
+textarea:focus{border-color:#58cfff88}
+.label{color:#9eb0c3;margin:17px 0 8px}
+.result{
+  min-height:105px;padding:17px;border-radius:15px;background:#ffffff08;
+  border:1px solid #ffffff12;color:#7edcff;white-space:pre-wrap;
+  word-break:break-word;font-size:19px;line-height:1.7;
+}
+.hint{color:#899bad;font-size:14px;line-height:1.5}
+.announcement{margin:0 auto 25px;padding:20px 22px;border-radius:18px;background:linear-gradient(135deg,#10283e,#0d1b2d);border:1px solid #58cfff33;box-shadow:0 15px 40px #0004}.announcement-head{display:flex;align-items:center;gap:10px}.announcement-icon{font-size:24px}.announcement h2{margin:0;font-size:20px}.announcement p{margin:10px 0 0;color:#c5d2df;line-height:1.6}.announcement-date{font-size:12px;color:#71869a;margin-top:10px}.alphabet{margin-top:20px}
+.alphabet h2{margin-bottom:15px}
+.morse-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.morse-item{padding:12px;text-align:center;border-radius:12px;background:#ffffff07;border:1px solid #ffffff10}
+.morse-item b{display:block;font-size:18px}
+.morse-item code{color:#7edcff}
+footer{text-align:center;color:#63788c;padding:30px;border-top:1px solid #ffffff0d}
+@media(max-width:700px){
+  .grid{grid-template-columns:1fr}
+  .morse-grid{grid-template-columns:repeat(3,1fr)}
+  header{padding:18px 4%}
+}
+@media(max-width:400px){.morse-grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">⌁ Morse Converter</div>
+  <div>🇮🇩 Indonesia</div>
+</header>
+
+<main>
+  <section class="hero">
+    <span class="badge">● Waktu Perangkat</span>
+    <h1 id="greeting">Halo!</h1>
+    <div id="date">Memuat tanggal...</div>
+    <div id="clock">00:00:00</div>
+  </section>
+
+  <section class="announcement">
+    <div class="announcement-head"><span class="announcement-icon">📢</span><h2>Announcement</h2></div>
+    <p>Selamat datang di Morse Converter! Kamu sekarang bisa mengubah teks menjadi kode Morse dan menerjemahkan kode Morse menjadi bahasa biasa secara langsung.</p>
+    <div class="announcement-date" id="announcementDate"></div>
+  </section>
+
+  <section class="grid">
+    <div class="card">
+      <h2>🔤 Teks → Kode Morse</h2>
+      <p class="hint">Ketik huruf, angka, atau kalimat. Hasil Morse akan muncul otomatis.</p>
+      <textarea id="textInput" placeholder="Contoh: HELLO WORLD"></textarea>
+      <div class="label">Hasil Kode Morse</div>
+      <div class="result" id="textResult">—</div>
+    </div>
+
+    <div class="card">
+      <h2>·− Kode Morse → Teks</h2>
+      <p class="hint">Pisahkan setiap huruf dengan spasi dan setiap kata dengan tanda <b>/</b>.</p>
+      <textarea id="morseInput" placeholder=".... . .-.. .-.. --- / .-- --- .-. .-.. -.."></textarea>
+      <div class="label">Hasil Bahasa Biasa</div>
+      <div class="result" id="morseResult">—</div>
+    </div>
+  </section>
+
+  <section class="card alphabet">
+    <h2>Huruf-Huruf Kode Morse</h2>
+    <div class="morse-grid" id="alphabet"></div>
+  </section>
+</main>
+
+<footer>© 2026 Morse Converter By Vinz De Moster</footer>
+
+<script>
+const MORSE={
+A:".-",B:"-...",C:"-.-.",D:"-..",E:".",F:"..-.",G:"--.",H:"....",I:"..",
+J:".---",K:"-.-",L:".-..",M:"--",N:"-.",O:"---",P:".--.",Q:"--.-",
+R:".-.",S:"...",T:"-",U:"..-",V:"...-",W:".--",X:"-..-",Y:"-.--",Z:"--..",
+0:"-----",1:".----",2:"..---",3:"...--",4:"....-",5:".....",
+6:"-....",7:"--...",8:"---..",9:"----.",
+".":".-.-.-",",":"--..--","?":"..--..","!":"-.-.--","/":"-..-.",
+"(":"-.--.",")":"-.--.-","&":".-...","=":"-...-","+":".-.-.",
+"-":"-....-","_":"..--.-",":":"---...",";":"-.-.-.","\"":".-..-.",
+"$":"...-..-","@":".--.-."
+};
+const REVERSE=Object.fromEntries(Object.entries(MORSE).map(([k,v])=>[v,k]));
+
+function updateDateTime(){
+  const now=new Date();
+  const hour=now.getHours();
+  let greeting="Selamat malam";
+  if(hour>=5 && hour<11) greeting="Selamat pagi";
+  else if(hour>=11 && hour<15) greeting="Selamat siang";
+  else if(hour>=15 && hour<18) greeting="Selamat sore";
+
+  document.getElementById("greeting").textContent=greeting;
+
+  document.getElementById("date").textContent=now.toLocaleDateString(
+    undefined,
+    {weekday:"long",year:"numeric",month:"long",day:"numeric"}
+  );
+
+  document.getElementById("clock").textContent=now.toLocaleTimeString(
+    undefined,
+    {hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}
+  );
+}
+updateDateTime();
+setInterval(updateDateTime,1000); document.getElementById("announcementDate").textContent="Diperbarui: "+new Date().toLocaleDateString(undefined,{day:"numeric",month:"long",year:"numeric"});
+
+function textToMorse(text){
+  return [...text.toUpperCase()].map(char=>{
+    if(char===" ") return "/";
+    return MORSE[char] || char;
+  }).join(" ");
+}
+
+function morseToText(input){
+  if(!input.trim()) return "";
+  return input.trim().split(/\s+/).map(code=>{
+    if(code==="/") return " ";
+    return REVERSE[code] || "�";
+  }).join("");
+}
+
+document.getElementById("textInput").addEventListener("input",function(){
+  document.getElementById("textResult").textContent=this.value
+    ? textToMorse(this.value) : "—";
+});
+
+document.getElementById("morseInput").addEventListener("input",function(){
+  document.getElementById("morseResult").textContent=this.value
+    ? morseToText(this.value) : "—";
+});
+
+document.getElementById("alphabet").innerHTML=
+  Object.entries(MORSE)
+  .filter(([char])=>/^[A-Z0-9]$/.test(char))
+  .map(([char,code])=>
+    `<div class="morse-item"><b>${char}</b><code>${code}</code></div>`
+  ).join("");
+</script>
+</body>
+</html>
